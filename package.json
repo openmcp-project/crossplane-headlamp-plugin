@@ -30,7 +30,7 @@
   "type": "commonjs",
   "dependencies": {
     "@xyflow/react": "13.0.3",
-    "elkjs": "0.12.1"
+    "elkjs": "0.12.2"
   },
   "devDependencies": {
     "@kinvolk/headlamp-plugin": "0.14.0",
