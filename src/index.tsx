@@ -1,5 +1,4 @@
 import { registerRoute, registerSidebarEntry } from '@kinvolk/headlamp-plugin/lib';
-import React from 'react';
 import { crossplaneMonochromeIcon } from './common/crossplaneIcon';
 import CRDList, { CRDDetail } from './crds/CRDList';
 import ManagedDetail from './managed/ManagedDetail';
@@ -8,10 +7,10 @@ import CrossplaneMap from './map/custom/CrossplaneMap';
 import { registerHeadlampMap } from './map/headlamp/registerHeadlampMap';
 import CrossplaneOverview from './overview';
 import ProviderConfigDetail from './providerconfigs/ProviderConfigDetail';
-import { PROVIDER_DETAILS_ROUTE, PROVIDER_LIST_ROUTE } from './providers/provider';
 import { ProviderDetails } from './providers/ProviderDetails';
 import { ProviderList } from './providers/ProviderList';
 import ResourceList from './resources/ResourceList';
+import { routeNames, routePaths } from './routes';
 
 // ── Sidebar ──────────────────────────────────────────────────────────────────
 
@@ -19,7 +18,7 @@ registerSidebarEntry({
   parent: null,
   name: 'crossplane',
   label: 'Crossplane',
-  url: '/crossplane/overview',
+  url: routePaths.overview,
   icon: crossplaneMonochromeIcon,
 });
 
@@ -27,129 +26,129 @@ registerSidebarEntry({
   parent: 'crossplane',
   name: 'crossplane-overview',
   label: 'Overview',
-  url: '/crossplane/overview',
+  url: routePaths.overview,
 });
 
 registerSidebarEntry({
   parent: 'crossplane',
   name: 'crossplane-providers',
   label: 'Providers',
-  url: '/crossplane/providers',
+  url: routePaths.providers,
 });
 
 registerSidebarEntry({
   parent: 'crossplane',
   name: 'crossplane-resources',
   label: 'Resources',
-  url: '/crossplane/resources',
+  url: routePaths.resources,
 });
 
 registerSidebarEntry({
   parent: 'crossplane',
   name: 'crossplane-crds',
   label: 'CRDs',
-  url: '/crossplane/crds',
+  url: routePaths.crds,
 });
 
 registerSidebarEntry({
   parent: 'crossplane',
   name: 'crossplane-map',
   label: 'Map (preview)',
-  url: '/crossplane/map',
+  url: routePaths.map,
 });
 
 // ── Routes ───────────────────────────────────────────────────────────────────
 
 registerRoute({
-  path: '/crossplane/overview',
+  path: routePaths.overview,
   sidebar: 'crossplane-overview',
-  name: 'crossplaneOverview',
+  name: routeNames.overview,
   exact: true,
-  component: () => React.createElement(CrossplaneOverview),
+  component: CrossplaneOverview,
 });
 
 registerRoute({
-  path: '/crossplane/providers',
+  path: routePaths.providers,
   sidebar: 'crossplane-providers',
-  name: PROVIDER_LIST_ROUTE,
+  name: routeNames.providers,
   exact: true,
   component: ProviderList,
 });
 
 registerRoute({
-  path: '/crossplane/providers/:name',
+  path: routePaths.providerDetail,
   sidebar: 'crossplane-providers',
-  name: PROVIDER_DETAILS_ROUTE,
+  name: routeNames.providerDetail,
   exact: true,
   component: ProviderDetails,
 });
 
 registerRoute({
-  path: '/crossplane/providers/:providerName/providerconfigs/:configName',
+  path: routePaths.providerConfigDetail,
   sidebar: 'crossplane-providers',
-  name: 'crossplaneProviderConfigDetail',
+  name: routeNames.providerConfigDetail,
   exact: true,
-  component: () => React.createElement(ProviderConfigDetail),
+  component: ProviderConfigDetail,
 });
 
 // Namespaced managed resource detail (namespace + name both present)
 registerRoute({
-  path: '/crossplane/providers/:providerName/resources/:group/:plural/:namespace/:name',
+  path: routePaths.managedDetailNamespaced,
   sidebar: 'crossplane-providers',
-  name: 'crossplaneManagedDetailNamespaced',
+  name: routeNames.managedDetailNamespaced,
   exact: true,
-  component: () => React.createElement(ManagedDetail),
+  component: ManagedDetail,
 });
 
 // Cluster-scoped managed resource detail
 registerRoute({
-  path: '/crossplane/providers/:providerName/resources/:group/:plural/:name',
+  path: routePaths.managedDetail,
   sidebar: 'crossplane-providers',
-  name: 'crossplaneManagedDetail',
+  name: routeNames.managedDetail,
   exact: true,
-  component: () => React.createElement(ManagedDetail),
+  component: ManagedDetail,
 });
 
 // Managed resource list for a provider CRD type
 registerRoute({
-  path: '/crossplane/providers/:providerName/resources/:group/:plural',
+  path: routePaths.managedList,
   sidebar: 'crossplane-providers',
-  name: 'crossplaneManagedList',
+  name: routeNames.managedList,
   exact: true,
-  component: () => React.createElement(ManagedList),
+  component: ManagedList,
 });
 
 registerRoute({
-  path: '/crossplane/resources',
+  path: routePaths.resources,
   sidebar: 'crossplane-resources',
-  name: 'crossplaneResources',
+  name: routeNames.resources,
   exact: true,
-  component: () => React.createElement(ResourceList),
+  component: ResourceList,
 });
 
 registerRoute({
-  path: '/crossplane/crds',
+  path: routePaths.crds,
   sidebar: 'crossplane-crds',
-  name: 'crossplaneCRDs',
+  name: routeNames.crds,
   exact: true,
-  component: () => React.createElement(CRDList),
+  component: CRDList,
 });
 
 registerRoute({
-  path: '/crossplane/crds/detail',
+  path: routePaths.crdDetail,
   sidebar: 'crossplane-crds',
-  name: 'crossplaneCRDDetail',
+  name: routeNames.crdDetail,
   exact: true,
-  component: () => React.createElement(CRDDetail),
+  component: CRDDetail,
 });
 
 registerRoute({
-  path: '/crossplane/map',
+  path: routePaths.map,
   sidebar: 'crossplane-map',
-  name: 'crossplaneMap',
+  name: routeNames.map,
   exact: true,
   isFullWidth: true,
-  component: () => React.createElement(CrossplaneMap),
+  component: CrossplaneMap,
 });
 
 // ── Map integration ───────────────────────────────────────────────────────────

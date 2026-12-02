@@ -1,4 +1,6 @@
 import 'reactflow/dist/style.css';
+import { Router } from '@kinvolk/headlamp-plugin/lib';
+import { Link } from '@kinvolk/headlamp-plugin/lib/CommonComponents';
 import {
   Background,
   Controls,
@@ -11,7 +13,8 @@ import {
 } from '@xyflow/react';
 import { useEffect, useState } from 'react';
 import { useHistory, useParams } from 'react-router-dom';
-import { clusterPrefix, getApiProxy } from '../helpers';
+import { getApiProxy } from '../helpers';
+import { routeNames } from '../routes';
 
 const { Typography, Box, CircularProgress, Paper, Button } =
   (window as any).pluginLib?.MuiCore ?? {};
@@ -192,25 +195,23 @@ export default function DependencyGraph() {
         position: { x: centerX, y: topY },
         data: {
           label: (
-            <button
-              type="button"
+            <Link
+              routeName={routeNames.providerConfigDetail}
+              params={{ providerName, configName: providerConfigRef }}
+              underline="none"
               style={{
                 ...nodeStyle('#546e7a', true),
+                display: 'inline-block',
                 background: 'none',
                 border: 'none',
                 padding: 0,
                 cursor: 'pointer',
                 textAlign: 'left',
               }}
-              onClick={() =>
-                history.push(
-                  `${clusterPrefix()}/crossplane/providers/${providerName}/providerconfigs/${providerConfigRef}`
-                )
-              }
             >
               <div style={{ fontSize: 10, opacity: 0.85, marginBottom: 2 }}>ProviderConfig</div>
               <div>{providerConfigRef} ↗</div>
-            </button>
+            </Link>
           ),
         },
         style: { border: 'none', padding: 0, background: 'transparent' },
@@ -229,8 +230,14 @@ export default function DependencyGraph() {
   }, [item, name, plural, providerName, namespace]);
 
   const backUrl = namespace
-    ? `${clusterPrefix()}/crossplane/providers/${providerName}/resources/${group}/${plural}/${namespace}/${name}`
-    : `${clusterPrefix()}/crossplane/providers/${providerName}/resources/${group}/${plural}/${name}`;
+    ? Router.createRouteURL(routeNames.managedDetailNamespaced, {
+        providerName,
+        group,
+        plural,
+        namespace,
+        name,
+      })
+    : Router.createRouteURL(routeNames.managedDetail, { providerName, group, plural, name });
 
   if (!item && !error) {
     return (

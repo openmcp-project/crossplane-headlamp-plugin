@@ -93,25 +93,6 @@ export function deriveProviderGroupFromImage(packageRef: string): string {
   return shortName ? `${shortName}.crossplane.io` : '';
 }
 
-// ── Provider pod link helper ─────────────────────────────────────────────────
-
-export function providerPodLogsUrl(cluster: string, namespace: string, podName: string): string {
-  return `/c/${cluster}/pods/${namespace}/${podName}/logs`;
-}
-
-// ── Cluster-aware routing ────────────────────────────────────────────────────
-
-export function clusterPrefix(): string {
-  // Headlamp may be served under a base path (e.g. /api/headlamp) — strip it first.
-  const base = (window as any).headlampBaseUrl ?? '';
-  const pathname =
-    base && window.location.pathname.startsWith(base)
-      ? window.location.pathname.slice(base.length)
-      : window.location.pathname;
-  const match = pathname.match(/^(\/c\/[^/]+)/);
-  return match?.[1] ?? '';
-}
-
 // ── Non-managed CRD types (infrastructure resources, no Ready/Synced) ────────
 
 // These CRDs are owned by providers but are NOT managed resources.

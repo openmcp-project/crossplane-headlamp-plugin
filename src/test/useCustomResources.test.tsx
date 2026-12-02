@@ -37,6 +37,7 @@ const mocks = vi.hoisted(() => {
 // ── Headlamp SDK mock ─────────────────────────────────────────────────────────
 
 vi.mock('@kinvolk/headlamp-plugin/lib', () => ({
+  Router: { createRouteURL: () => '/sdk/resource' },
   K8s: {
     useCluster: () => mocks.cluster,
     // clusterRequest is accessed via K8s.ApiProxy at runtime

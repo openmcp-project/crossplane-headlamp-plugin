@@ -1,11 +1,13 @@
+import { Router } from '@kinvolk/headlamp-plugin/lib';
 import { useTheme } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
 import { DOT, xpColors } from '../common/colors';
 import { ScopeBadge } from '../common/ScopeBadge';
-import { clusterPrefix, NON_MANAGED_PLURALS, useCRDsForProvider } from '../helpers';
+import { NON_MANAGED_PLURALS, useCRDsForProvider } from '../helpers';
 import { useCustomResourceLists } from '../helpers/useCustomResources';
 import { Provider } from '../providers/provider';
+import { routeNames } from '../routes';
 import styles from './ResourceList.module.css';
 
 const {
@@ -193,8 +195,19 @@ function InstancesSubTable({
         const isReady = conditions.find((c: any) => c.type === 'Ready')?.status === 'True';
         const isSynced = conditions.find((c: any) => c.type === 'Synced')?.status === 'True';
         const detailUrl = isNamespaced
-          ? `${clusterPrefix()}/crossplane/providers/${providerName}/resources/${group}/${plural}/${ns}/${instName}`
-          : `${clusterPrefix()}/crossplane/providers/${providerName}/resources/${group}/${plural}/${instName}`;
+          ? Router.createRouteURL(routeNames.managedDetailNamespaced, {
+              providerName,
+              group,
+              plural,
+              namespace: ns,
+              name: instName,
+            })
+          : Router.createRouteURL(routeNames.managedDetail, {
+              providerName,
+              group,
+              plural,
+              name: instName,
+            });
         const rowBg = !isReady || !isSynced ? 'rgba(244,67,54,0.04)' : 'transparent';
         return (
           <tr
@@ -296,7 +309,7 @@ function CRDRow({
           if (hasInstances || error) setExpanded(v => !v);
           else
             history.push(
-              `${clusterPrefix()}/crossplane/providers/${providerName}/resources/${group}/${plural}`
+              Router.createRouteURL(routeNames.managedList, { providerName, group, plural })
             );
         }}
       >

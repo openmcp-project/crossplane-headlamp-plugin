@@ -5,6 +5,7 @@ import {
   StatusLabel,
 } from '@kinvolk/headlamp-plugin/lib/CommonComponents';
 import { useAllManagedResources } from '../../helpers';
+import { routeNames } from '../../routes';
 import { Provider } from '../provider';
 
 export function AllInstancesSection({ provider }: { provider: Provider }) {
@@ -38,7 +39,7 @@ export function AllInstancesSection({ provider }: { provider: Provider }) {
               return (
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                   <Link
-                    routeName={ns ? 'crossplaneManagedDetailNamespaced' : 'crossplaneManagedDetail'}
+                    routeName={ns ? routeNames.managedDetailNamespaced : routeNames.managedDetail}
                     params={{
                       providerName,
                       group: item._group,

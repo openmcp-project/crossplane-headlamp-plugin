@@ -1,7 +1,5 @@
 import { KubeCondition, KubeObject } from '@kinvolk/headlamp-plugin/lib/k8s/cluster';
-
-export const PROVIDER_LIST_ROUTE = 'crossplane-providers';
-export const PROVIDER_DETAILS_ROUTE = 'crossplane-provider';
+import { routeNames } from '../routes';
 
 export interface ProviderSpec {
   package?: string;
@@ -74,10 +72,10 @@ export class Provider extends KubeObject {
   }
 
   static get detailsRoute() {
-    return PROVIDER_DETAILS_ROUTE;
+    return routeNames.providerDetail;
   }
 
   static get listRoute() {
-    return PROVIDER_LIST_ROUTE;
+    return routeNames.providers;
   }
 }

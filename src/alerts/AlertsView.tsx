@@ -1,5 +1,7 @@
+import { Router } from '@kinvolk/headlamp-plugin/lib';
 import { useHistory } from 'react-router-dom';
-import { clusterPrefix, useAllManagedResources } from '../helpers';
+import { useAllManagedResources } from '../helpers';
+import { routeNames } from '../routes';
 
 const { Typography, Box, Chip, CircularProgress, Alert } = (window as any).pluginLib?.MuiCore ?? {};
 
@@ -117,12 +119,19 @@ export default function AlertsView() {
                 const ns: string = item.metadata?.namespace ?? '';
                 const conditions: any[] = item.status?.conditions ?? [];
                 const detailUrl = ns
-                  ? `${clusterPrefix()}/crossplane/providers/${item._providerName}/resources/${
-                      item._group
-                    }/${item._plural}/${ns}/${itemName}`
-                  : `${clusterPrefix()}/crossplane/providers/${item._providerName}/resources/${
-                      item._group
-                    }/${item._plural}/${itemName}`;
+                  ? Router.createRouteURL(routeNames.managedDetailNamespaced, {
+                      providerName: item._providerName,
+                      group: item._group,
+                      plural: item._plural,
+                      namespace: ns,
+                      name: itemName,
+                    })
+                  : Router.createRouteURL(routeNames.managedDetail, {
+                      providerName: item._providerName,
+                      group: item._group,
+                      plural: item._plural,
+                      name: itemName,
+                    });
 
                 return (
                   <tr

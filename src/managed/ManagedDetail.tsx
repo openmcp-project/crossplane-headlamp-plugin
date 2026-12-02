@@ -1,10 +1,12 @@
 import { K8s } from '@kinvolk/headlamp-plugin/lib';
-import { useHistory, useParams } from 'react-router-dom';
+import { Link } from '@kinvolk/headlamp-plugin/lib/CommonComponents';
+import { useParams } from 'react-router-dom';
 import { xpColors } from '../common/colors';
 import { ViewYamlButton, YamlSection } from '../common/YamlView';
 import { openCRDDetailByGroupPlural } from '../crds/CRDList';
-import { clusterPrefix, detectExternalManager } from '../helpers';
+import { detectExternalManager } from '../helpers';
 import { useCustomResourceList } from '../helpers/useCustomResources';
+import { routeNames } from '../routes';
 
 const {
   Typography,
@@ -181,8 +183,6 @@ function ManagedDetailView({
   name,
   namespace,
 }: ManagedDetailProps) {
-  const history = useHistory();
-
   const [item, error] = useCustomResource(group, plural, name, namespace, version);
 
   if (!item && !error) {
@@ -306,25 +306,18 @@ function ManagedDetailView({
                   ProviderConfig:
                 </Typography>
                 {providerName ? (
-                  <button
-                    type="button"
+                  <Link
+                    routeName={routeNames.providerConfigDetail}
+                    params={{ providerName, configName: providerConfigRef }}
                     style={{
                       color: '#1976d2',
                       textDecoration: 'underline',
                       cursor: 'pointer',
                       fontSize: 13,
-                      background: 'none',
-                      border: 'none',
-                      padding: 0,
                     }}
-                    onClick={() =>
-                      history.push(
-                        `${clusterPrefix()}/crossplane/providers/${providerName}/providerconfigs/${providerConfigRef}`
-                      )
-                    }
                   >
                     {providerConfigRef}
-                  </button>
+                  </Link>
                 ) : (
                   <Typography variant="body2" style={{ fontFamily: 'monospace', fontSize: 13 }}>
                     {providerConfigRef}

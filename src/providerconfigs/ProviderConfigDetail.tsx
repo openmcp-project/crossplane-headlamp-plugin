@@ -1,8 +1,10 @@
+import { Router } from '@kinvolk/headlamp-plugin/lib';
 import { useEffect, useState } from 'react';
 import { useHistory, useParams } from 'react-router-dom';
 import { ViewYamlButton, YamlSection } from '../common/YamlView';
-import { clusterPrefix, getApiProxy, useAllManagedResources, useCRDsForProvider } from '../helpers';
+import { getApiProxy, useAllManagedResources, useCRDsForProvider } from '../helpers';
 import { Provider } from '../providers/provider';
+import { routeNames } from '../routes';
 
 const { Typography, Box, Chip, CircularProgress, Paper, Alert } =
   (window as any).pluginLib?.MuiCore ?? {};
@@ -241,12 +243,19 @@ export default function ProviderConfigDetail() {
                   ? new Date(item.metadata.creationTimestamp).toLocaleDateString()
                   : '—';
                 const detailUrl = ns
-                  ? `${clusterPrefix()}/crossplane/providers/${providerName}/resources/${
-                      item._group
-                    }/${item._plural}/${ns}/${itemName}`
-                  : `${clusterPrefix()}/crossplane/providers/${providerName}/resources/${
-                      item._group
-                    }/${item._plural}/${itemName}`;
+                  ? Router.createRouteURL(routeNames.managedDetailNamespaced, {
+                      providerName,
+                      group: item._group,
+                      plural: item._plural,
+                      namespace: ns,
+                      name: itemName,
+                    })
+                  : Router.createRouteURL(routeNames.managedDetail, {
+                      providerName,
+                      group: item._group,
+                      plural: item._plural,
+                      name: itemName,
+                    });
                 return (
                   <tr
                     key={`${item._group}/${item._plural}/${ns}/${itemName}`}

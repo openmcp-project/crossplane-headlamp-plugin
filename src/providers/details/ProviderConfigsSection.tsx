@@ -1,6 +1,7 @@
 import { Link, SectionBox, SimpleTable } from '@kinvolk/headlamp-plugin/lib/CommonComponents';
 import { useEffect, useState } from 'react';
 import { getApiProxy, useCRDsForProvider } from '../../helpers';
+import { routeNames } from '../../routes';
 import { Provider } from '../provider';
 
 export function ProviderConfigsSection({ provider }: { provider: Provider }) {
@@ -50,7 +51,7 @@ export function ProviderConfigsSection({ provider }: { provider: Provider }) {
             label: 'Name',
             getter: (config: any) => (
               <Link
-                routeName="crossplaneProviderConfigDetail"
+                routeName={routeNames.providerConfigDetail}
                 params={{ providerName, configName: config.metadata?.name }}
               >
                 {config.metadata?.name}

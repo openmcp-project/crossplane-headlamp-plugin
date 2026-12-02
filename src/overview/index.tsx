@@ -1,7 +1,10 @@
+import { Router } from '@kinvolk/headlamp-plugin/lib';
+import { Link } from '@kinvolk/headlamp-plugin/lib/CommonComponents';
 import { useHistory } from 'react-router-dom';
-import { clusterPrefix, useAllManagedResources, useCRDsForProvider } from '../helpers';
+import { useAllManagedResources, useCRDsForProvider } from '../helpers';
 import { useCustomResourceList } from '../helpers/useCustomResources';
 import { Provider } from '../providers/provider';
+import { routeNames } from '../routes';
 
 const { Typography, Box, Paper, CircularProgress, Alert } =
   (window as any).pluginLib?.MuiCore ?? {};
@@ -198,7 +201,7 @@ function ProviderCard({
   const mrNotReady = mrTotal - mrReady;
   const mrNotSynced = mrTotal - mrSynced;
 
-  const resourcesBase = `${clusterPrefix()}/crossplane/resources`;
+  const resourcesBase = Router.createRouteURL(routeNames.resources);
 
   const mrSlices: DonutSlice[] = [
     {
@@ -251,7 +254,9 @@ function ProviderCard({
         alignItems="center"
         justifyContent="space-between"
         style={{ cursor: 'pointer', borderBottom: '1px solid #f0f0f0' }}
-        onClick={() => history.push(`${clusterPrefix()}/crossplane/providers/${providerName}`)}
+        onClick={() =>
+          history.push(Router.createRouteURL(routeNames.providerDetail, { name: providerName }))
+        }
       >
         <Box>
           <Typography variant="h6" style={{ lineHeight: 1.2 }}>
@@ -342,7 +347,9 @@ function ProviderCard({
                   mb={0.5}
                   style={{ width: '100%' }}
                 >
-                  <Typography
+                  <Link
+                    routeName={routeNames.providerConfigDetail}
+                    params={{ providerName, configName: cfgName }}
                     variant="caption"
                     style={{
                       fontFamily: 'monospace',
@@ -356,14 +363,9 @@ function ProviderCard({
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
                     }}
-                    onClick={() =>
-                      history.push(
-                        `${clusterPrefix()}/crossplane/providers/${providerName}/providerconfigs/${cfgName}`
-                      )
-                    }
                   >
                     {cfgName}
-                  </Typography>
+                  </Link>
                   <Box display="flex" gap={0.5} style={{ flexShrink: 0 }}>
                     {cfgConds.length > 0 && (
                       <>
@@ -452,7 +454,7 @@ export default function CrossplaneOverview() {
   const mrNotReady = mrTotal - mrReady;
   const mrNotSynced = mrTotal - mrSynced;
 
-  const resourcesBase = `${clusterPrefix()}/crossplane/resources`;
+  const resourcesBase = Router.createRouteURL(routeNames.resources);
 
   const mrReadySlices: DonutSlice[] = [
     {

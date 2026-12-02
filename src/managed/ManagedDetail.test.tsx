@@ -1,5 +1,5 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { Link as RouterLink, MemoryRouter, Route } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => {
@@ -20,7 +20,15 @@ const mocks = vi.hoisted(() => {
       AccordionDetails: Container,
     },
   };
-  return { launch, update, clusterRequest: vi.fn(), crds: [] as any[] };
+  return {
+    launch,
+    update,
+    createRouteURL: vi.fn<(routeName: string, params: Record<string, unknown>) => string>(
+      () => '/sdk/providerconfig'
+    ),
+    clusterRequest: vi.fn(),
+    crds: [] as any[],
+  };
 });
 
 vi.mock('@kinvolk/headlamp-plugin/lib', () => ({
@@ -30,8 +38,12 @@ vi.mock('@kinvolk/headlamp-plugin/lib', () => ({
     ResourceClasses: { CustomResourceDefinition: { useList: () => [mocks.crds, null] } },
   },
 }));
+vi.mock('@kinvolk/headlamp-plugin/lib/CommonComponents', () => ({
+  Link: ({ routeName, params, children }: any) => (
+    <RouterLink to={mocks.createRouteURL(routeName, params)}>{children}</RouterLink>
+  ),
+}));
 vi.mock('../helpers', () => ({
-  clusterPrefix: () => '/c/cluster-a',
   detectExternalManager: () => ({ manager: null }),
 }));
 vi.mock('../common/YamlView', () => ({ ViewYamlButton: () => null, YamlSection: () => null }));
@@ -57,6 +69,7 @@ beforeEach(() => {
   mocks.launch.mockClear();
   mocks.update.mockClear();
   mocks.clusterRequest.mockReset();
+  mocks.createRouteURL.mockClear();
   mocks.crds = [
     {
       metadata: { name: 'buckets.example.org' },
@@ -77,6 +90,35 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+});
+
+it('opens the ProviderConfig from an Activity outside the matched page route', async () => {
+  const resource = response('v1', true);
+  mocks.clusterRequest.mockResolvedValue({
+    ...resource,
+    items: resource.items.map(item => ({
+      ...item,
+      spec: { providerConfigRef: { name: 'production' } },
+    })),
+  });
+  openManagedDetail({ ...detail, providerName: 'provider-aws' });
+  render(
+    <MemoryRouter initialEntries={['/c/cluster-a+cluster-b/crossplane/map']}>
+      <Route path="/c/:cluster/crossplane/map">Map page</Route>
+      {mocks.launch.mock.calls[0][0].content}
+      <Route path="/sdk/providerconfig">
+        <div>ProviderConfig destination</div>
+      </Route>
+    </MemoryRouter>
+  );
+  await act(async () => {});
+
+  expect(mocks.createRouteURL).toHaveBeenCalledWith('crossplaneProviderConfigDetail', {
+    providerName: 'provider-aws',
+    configName: 'production',
+  });
+  fireEvent.click(screen.getByRole('link', { name: 'production' }));
+  expect(screen.getByText('ProviderConfig destination')).toBeTruthy();
 });
 
 it.each([undefined, 'v1beta1'])(

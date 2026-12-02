@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 // ── Mock @kinvolk/headlamp-plugin/lib ────────────────────────────────────────
 // Must be hoisted before the module under test is imported.
@@ -20,7 +20,6 @@ vi.mock('../common/Resources', () => ({
 }));
 
 import {
-  clusterPrefix,
   deriveProviderGroupFromImage,
   detectExternalManager,
   getConditionMessage,
@@ -30,7 +29,6 @@ import {
   isReady,
   isSynced,
   NON_MANAGED_PLURALS,
-  providerPodLogsUrl,
 } from '../helpers';
 
 // ── helpers for building mock resources ──────────────────────────────────────
@@ -174,50 +172,6 @@ describe('deriveProviderGroupFromImage', () => {
 
   it('handles image name that is only provider- with no suffix', () => {
     expect(deriveProviderGroupFromImage('registry.io/org/provider-:v1')).toBe('');
-  });
-});
-
-// ── providerPodLogsUrl ────────────────────────────────────────────────────────
-
-describe('providerPodLogsUrl', () => {
-  it('builds the correct Headlamp logs URL', () => {
-    expect(providerPodLogsUrl('my-cluster', 'crossplane-system', 'provider-aws-abc123')).toBe(
-      '/c/my-cluster/pods/crossplane-system/provider-aws-abc123/logs'
-    );
-  });
-});
-
-// ── clusterPrefix ─────────────────────────────────────────────────────────────
-
-describe('clusterPrefix', () => {
-  beforeEach(() => {
-    (global as any).headlampBaseUrl = '';
-    Object.defineProperty(window, 'location', {
-      writable: true,
-      value: { pathname: '/' },
-    });
-  });
-
-  it('returns empty string when no cluster segment in path', () => {
-    window.location = { pathname: '/crossplane/overview' } as any;
-    expect(clusterPrefix()).toBe('');
-  });
-
-  it('extracts /c/<cluster> from path', () => {
-    window.location = { pathname: '/c/my-cluster/crossplane/overview' } as any;
-    expect(clusterPrefix()).toBe('/c/my-cluster');
-  });
-
-  it('strips headlampBaseUrl before matching', () => {
-    (global as any).headlampBaseUrl = '/headlamp';
-    window.location = { pathname: '/headlamp/c/staging/crossplane/overview' } as any;
-    expect(clusterPrefix()).toBe('/c/staging');
-  });
-
-  it('does not strip base when path does not start with it', () => {
-    (global as any).headlampBaseUrl = '/headlamp';
-    window.location = { pathname: '/c/staging/crossplane/overview' } as any;
-    expect(clusterPrefix()).toBe('/c/staging');
   });
 });
 

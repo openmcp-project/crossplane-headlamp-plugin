@@ -1,7 +1,7 @@
-import { K8s } from '@kinvolk/headlamp-plugin/lib';
+import { K8s, Router } from '@kinvolk/headlamp-plugin/lib';
 import { useHistory, useParams } from 'react-router-dom';
-import { clusterPrefix } from '../helpers';
 import { useCustomResourceList } from '../helpers/useCustomResources';
+import { routeNames } from '../routes';
 
 const { Typography, Box, Chip, CircularProgress } = (window as any).pluginLib?.MuiCore ?? {};
 
@@ -92,8 +92,19 @@ export default function ManagedList() {
                 : '—';
 
               const detailUrl = isNamespaced
-                ? `${clusterPrefix()}/crossplane/providers/${providerName}/resources/${group}/${plural}/${ns}/${itemName}`
-                : `${clusterPrefix()}/crossplane/providers/${providerName}/resources/${group}/${plural}/${itemName}`;
+                ? Router.createRouteURL(routeNames.managedDetailNamespaced, {
+                    providerName,
+                    group,
+                    plural,
+                    namespace: ns,
+                    name: itemName,
+                  })
+                : Router.createRouteURL(routeNames.managedDetail, {
+                    providerName,
+                    group,
+                    plural,
+                    name: itemName,
+                  });
 
               return (
                 <tr

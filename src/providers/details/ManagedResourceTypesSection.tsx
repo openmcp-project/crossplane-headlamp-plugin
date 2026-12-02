@@ -1,5 +1,6 @@
 import { Link, SectionBox, SimpleTable } from '@kinvolk/headlamp-plugin/lib/CommonComponents';
 import { NON_MANAGED_PLURALS, useCRDsForProvider } from '../../helpers';
+import { routeNames } from '../../routes';
 import { Provider } from '../provider';
 
 export function ManagedResourceTypesSection({ provider }: { provider: Provider }) {
@@ -21,7 +22,7 @@ export function ManagedResourceTypesSection({ provider }: { provider: Provider }
             label: 'Kind',
             getter: (crd: any) => (
               <Link
-                routeName="crossplaneManagedList"
+                routeName={routeNames.managedList}
                 params={{
                   providerName,
                   group: crd.jsonData?.spec?.group,
