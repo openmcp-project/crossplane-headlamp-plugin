@@ -1,13 +1,7 @@
-import { K8s } from '@kinvolk/headlamp-plugin/lib';
-
-// makeKubeObject was removed from K8s in Headlamp v0.39+.
-// Fall back to grabbing the base KubeObject class from an existing ResourceClass.
-const makeKubeObject: (name: string) => any =
-  (K8s as any).makeKubeObject ??
-  (() => Object.getPrototypeOf(K8s.ResourceClasses.CustomResourceDefinition));
+import { KubeObject } from '@kinvolk/headlamp-plugin/lib/k8s/cluster';
 
 // ProviderRevision – pkg.crossplane.io/v1
-export class ProviderRevision extends makeKubeObject('ProviderRevision') {
+export class ProviderRevision extends KubeObject {
   static apiVersion = 'pkg.crossplane.io/v1';
   static kind = 'ProviderRevision';
   static apiName = 'providerrevisions';
@@ -26,7 +20,7 @@ export class ProviderRevision extends makeKubeObject('ProviderRevision') {
 }
 
 // CompositeResourceDefinition – apiextensions.crossplane.io/v1
-export class CompositeResourceDefinition extends makeKubeObject('CompositeResourceDefinition') {
+export class CompositeResourceDefinition extends KubeObject {
   static apiVersion = 'apiextensions.crossplane.io/v1';
   static kind = 'CompositeResourceDefinition';
   static apiName = 'compositeresourcedefinitions';
@@ -45,7 +39,7 @@ export class CompositeResourceDefinition extends makeKubeObject('CompositeResour
 }
 
 // Composition – apiextensions.crossplane.io/v1
-export class Composition extends makeKubeObject('Composition') {
+export class Composition extends KubeObject {
   static apiVersion = 'apiextensions.crossplane.io/v1';
   static kind = 'Composition';
   static apiName = 'compositions';

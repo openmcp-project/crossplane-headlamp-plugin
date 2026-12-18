@@ -742,6 +742,101 @@ const scenarioItems = SCENARIO === 'large' ? largeLandscape()
   : smallLandscape();
 
 const DATA = buildDataModel(scenarioItems);
+const COMPOSITES = buildCompositeModel();
+
+// XRDs, their generated CRDs, Compositions and XR instances. The XR names match the
+// crossplane.io/composite labels of the small scenario. The generated CRDs are not owned by a
+// ProviderRevision, so provider-scoped CRD lists exclude them, as in a real cluster.
+function buildCompositeModel() {
+  const group = 'platform.example.org';
+  const version = 'v1alpha1';
+  const conditions = (ready) => [
+    { type: 'Synced', status: 'True', reason: 'ReconcileSuccess', lastTransitionTime: '2024-03-01T10:00:00Z' },
+    ready
+      ? { type: 'Ready', status: 'True', reason: 'Available', lastTransitionTime: '2024-03-01T10:00:00Z' }
+      : { type: 'Ready', status: 'False', reason: 'Creating', message: 'Unready resources: webapp-postgres', lastTransitionTime: '2024-03-01T10:00:00Z' },
+  ];
+  const defs = [
+    { kind: 'XObjectStorage', plural: 'xobjectstorages', claimKind: 'ObjectStorageClaim', xrs: [
+      { name: 'xr-webapp-storage', ready: true, claim: { name: 'webapp-storage', namespace: 'production' }, refs: [['s3.aws.upbound.io/v1beta1', 'Bucket', 'webapp-assets-bucket'], ['iam.aws.upbound.io/v1beta1', 'Role', 'webapp-irsa-role']] },
+      { name: 'xr-backup-store', ready: true, claim: { name: 'backup-storage', namespace: 'production' }, refs: [['azure.upbound.io/v1beta1', 'ResourceGroup', 'backup-rg'], ['storage.azure.upbound.io/v1beta1', 'Account', 'backup-account']] },
+    ] },
+    { kind: 'XPostgreSQLInstance', plural: 'xpostgresqlinstances', claimKind: 'PostgreSQLInstanceClaim', xrs: [
+      { name: 'xr-webapp-db', ready: false, claim: { name: 'webapp-db', namespace: 'production' }, refs: [['rds.aws.upbound.io/v1beta1', 'Instance', 'webapp-postgres']] },
+    ] },
+    { kind: 'XNetwork', plural: 'xnetworks', xrs: [
+      { name: 'xr-network-prod', ready: true, refs: [['ec2.aws.upbound.io/v1beta1', 'VPC', 'prod-vpc'], ['ec2.aws.upbound.io/v1beta1', 'Subnet', 'prod-subnet-a']] },
+    ] },
+    // No instances: the CRD detail shows an empty Resources tab.
+    { kind: 'XCacheCluster', plural: 'xcacheclusters', xrs: [] },
+  ];
+
+  const xrds = [];
+  const compositions = [];
+  for (const def of defs) {
+    const crdName = `${def.plural}.${group}`;
+    const names = { kind: def.kind, plural: def.plural, singular: def.plural.replace(/s$/, ''), listKind: `${def.kind}List` };
+    const xrdSpec = {
+      group,
+      names,
+      ...(def.claimKind ? { claimNames: { kind: def.claimKind, plural: `${def.claimKind.toLowerCase()}s` } } : {}),
+      versions: [{ name: version, served: true, referenceable: true }],
+    };
+    const established = [{ type: 'Established', status: 'True', reason: 'WatchingCompositeResource', lastTransitionTime: '2024-01-10T08:00:00Z' }];
+    xrds.push({
+      apiVersion: 'apiextensions.crossplane.io/v1',
+      kind: 'CompositeResourceDefinition',
+      metadata: { name: crdName, uid: `xrd-${crdName}`, creationTimestamp: '2024-01-10T08:00:00Z', resourceVersion: '400' },
+      spec: xrdSpec,
+      status: { conditions: established },
+    });
+
+    const compositionName = `${def.plural}-aws`;
+    const compositeTypeRef = { apiVersion: `${group}/${version}`, kind: def.kind };
+    compositions.push({
+      apiVersion: 'apiextensions.crossplane.io/v1',
+      kind: 'Composition',
+      metadata: { name: compositionName, uid: `comp-${compositionName}`, creationTimestamp: '2024-01-10T08:00:00Z', resourceVersion: '410' },
+      spec: { compositeTypeRef, mode: 'Pipeline', pipeline: [{ step: 'patch-and-transform', functionRef: { name: 'function-patch-and-transform' } }] },
+    });
+
+    const crd = {
+      apiVersion: 'apiextensions.k8s.io/v1',
+      kind: 'CustomResourceDefinition',
+      metadata: {
+        name: crdName, uid: `crd-${crdName}`, creationTimestamp: '2024-01-10T08:00:00Z', resourceVersion: '420',
+        ownerReferences: [{ apiVersion: 'apiextensions.crossplane.io/v1', kind: 'CompositeResourceDefinition', name: crdName, uid: `xrd-${crdName}`, controller: true }],
+      },
+      spec: { group, names, scope: 'Cluster', versions: [{ name: version, served: true, storage: true, schema: { openAPIV3Schema: { type: 'object', properties: {} } } }] },
+      status: { conditions: [{ type: 'NamesAccepted', status: 'True' }, { type: 'Established', status: 'True' }] },
+    };
+    DATA.crds.push(crd);
+    DATA.crdByName.set(crdName, crd);
+
+    // The router reads the list kind from the first instance; unknown plurals fall back to an empty list.
+    if (def.xrs.length === 0) continue;
+    const resourceKey = `${group}/${def.plural}`;
+    DATA.instancesByResource.set(resourceKey, def.xrs.map(xr => {
+      const inst = {
+        apiVersion: `${group}/${version}`,
+        kind: def.kind,
+        metadata: {
+          name: xr.name, uid: `xr-${xr.name}`, creationTimestamp: '2024-02-01T09:00:00Z', resourceVersion: '430',
+          labels: xr.claim ? { 'crossplane.io/claim-name': xr.claim.name, 'crossplane.io/claim-namespace': xr.claim.namespace } : {},
+        },
+        spec: {
+          compositionRef: { name: compositionName },
+          ...(xr.claim ? { claimRef: { apiVersion: `${group}/${version}`, kind: def.claimKind, ...xr.claim } } : {}),
+          resourceRefs: xr.refs.map(([apiVersion, kind, name]) => ({ apiVersion, kind, name })),
+        },
+        status: { conditions: conditions(xr.ready) },
+      };
+      DATA.instanceByPath.set(`/apis/${group}/${version}/${def.plural}/${xr.name}`, inst);
+      return inst;
+    }));
+  }
+  return { xrds, compositions };
+}
 
 console.log(`✓ Mock cluster ready — scenario: ${SCENARIO}`);
 console.log(`  ${DATA.providers.length} providers, ${DATA.crds.length} CRDs, ${scenarioItems.length} managed resources`);
@@ -826,8 +921,8 @@ function route(req, res) {
   }
 
   // ── Crossplane compositions / XRDs ────────────────────────────────────────
-  if (path === '/apis/apiextensions.crossplane.io/v1/compositions') return ok(res, list('Composition', 'apiextensions.crossplane.io/v1', []));
-  if (path === '/apis/apiextensions.crossplane.io/v1/compositeresourcedefinitions') return ok(res, list('CompositeResourceDefinition', 'apiextensions.crossplane.io/v1', []));
+  if (path === '/apis/apiextensions.crossplane.io/v1/compositions') return ok(res, list('Composition', 'apiextensions.crossplane.io/v1', COMPOSITES.compositions));
+  if (path === '/apis/apiextensions.crossplane.io/v1/compositeresourcedefinitions') return ok(res, list('CompositeResourceDefinition', 'apiextensions.crossplane.io/v1', COMPOSITES.xrds));
 
   // ── Providers ─────────────────────────────────────────────────────────────
   if (path === '/apis/pkg.crossplane.io/v1/providers') return ok(res, list('Provider', 'pkg.crossplane.io/v1', DATA.providers));

@@ -7,6 +7,7 @@ export const routeNames = {
   managedDetail: 'crossplaneManagedDetail',
   managedDetailNamespaced: 'crossplaneManagedDetailNamespaced',
   resources: 'crossplaneResources',
+  compositions: 'crossplaneCompositions',
   crds: 'crossplaneCRDs',
   crdDetail: 'crossplaneCRDDetail',
   map: 'crossplaneMap',
@@ -22,6 +23,7 @@ export const routePaths = {
   managedDetailNamespaced:
     '/crossplane/providers/:providerName/resources/:group/:plural/:namespace/:name',
   resources: '/crossplane/resources',
+  compositions: '/crossplane/compositions',
   crds: '/crossplane/crds',
   crdDetail: '/crossplane/crds/detail',
   map: '/crossplane/map',

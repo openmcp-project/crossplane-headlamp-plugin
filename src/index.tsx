@@ -1,5 +1,6 @@
 import { registerRoute, registerSidebarEntry } from '@kinvolk/headlamp-plugin/lib';
 import { crossplaneMonochromeIcon } from './common/crossplaneIcon';
+import CompositionList from './compositions';
 import CRDList, { CRDDetail } from './crds/CRDList';
 import ManagedDetail from './managed/ManagedDetail';
 import ManagedList from './managed/ManagedList';
@@ -41,6 +42,13 @@ registerSidebarEntry({
   name: 'crossplane-resources',
   label: 'Resources',
   url: routePaths.resources,
+});
+
+registerSidebarEntry({
+  parent: 'crossplane',
+  name: 'crossplane-compositions',
+  label: 'Compositions',
+  url: routePaths.compositions,
 });
 
 registerSidebarEntry({
@@ -124,6 +132,14 @@ registerRoute({
   name: routeNames.resources,
   exact: true,
   component: ResourceList,
+});
+
+registerRoute({
+  path: routePaths.compositions,
+  sidebar: 'crossplane-compositions',
+  name: routeNames.compositions,
+  exact: true,
+  component: CompositionList,
 });
 
 registerRoute({
